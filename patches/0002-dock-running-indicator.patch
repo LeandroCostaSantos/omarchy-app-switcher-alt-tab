@@ -1,0 +1,24 @@
+--- a/DockWindow.qml
++++ b/DockWindow.qml
+@@ -799,6 +799,21 @@
+       Behavior on scale { NumberAnimation { duration: Style.duration(120); easing.type: Easing.OutCubic } }
+     }
+ 
++    // macOS-style running indicator: a small dot under apps with open windows.
++    Rectangle {
++      readonly property int dotSize: 5
++      visible: !!appSlot.modelData && appSlot.modelData.windows !== undefined && appSlot.modelData.windows.length > 0
++      width: dotSize
++      height: dotSize
++      radius: dotSize / 2
++      color: Commons.Color.foreground
++      opacity: 0.85
++      x: window.vertical ? window.leftInset + window.slotSize - dotSize - 2
++                         : window.leftInset + (window.slotSize - dotSize) / 2 + appSlot.displayedShift
++      y: window.vertical ? window.topInset + (window.slotSize - dotSize) / 2 + appSlot.displayedShift
++                         : window.topInset + window.slotSize - dotSize - 2
++    }
++
+     // With animations off it holds still rather than spinning through
+     // zero-length steps.
+     SequentialAnimation {

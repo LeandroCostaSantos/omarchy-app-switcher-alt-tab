@@ -1,0 +1,125 @@
+--- a/Dock.qml
++++ b/Dock.qml
+@@ -429,12 +429,122 @@
+     }
+   }
+ 
++
++  // ---- App switcher (Alt+Tab): one entry per running app, recent first ----
++  property bool switcherOpen: false
++  property bool switcherVisible: false
++  property var switcherList: []
++  property int switcherIndex: 0
++  property var recentKeys: []
++
++  function keyOfAddress(address) {
++    var items = root.items
++    for (var i = 0; i < items.length; i++)
++      for (var j = 0; j < items[i].windows.length; j++)
++        if (items[i].windows[j].address === address) return items[i].key
++    return ""
++  }
++
++  function noteActive() {
++    var top = Hyprland.activeToplevel
++    if (!top || root.switcherOpen) return
++    var key = root.keyOfAddress(top.address)
++    if (!key) return
++    root.recentKeys = [key].concat(root.recentKeys.filter(function(k) { return k !== key })).slice(0, 64)
++  }
++
++  Connections {
++    target: Hyprland
++    function onActiveToplevelChanged() { root.noteActive() }
++  }
++
++  function runningByRecency() {
++    var running = root.items.filter(function(item) { return item.windows.length > 0 })
++    var rank = function(item) {
++      var at = root.recentKeys.indexOf(item.key)
++      return at < 0 ? 1000 : at
++    }
++    running.sort(function(a, b) { return rank(a) - rank(b) })
++    return running.map(function(item) { return item.key })
++  }
++
++  function switcherStep(delta) {
++    if (!root.switcherOpen) {
++      var list = root.runningByRecency()
++      if (list.length === 0) return
++      root.switcherList = list
++      root.switcherIndex = list.length > 1 ? (delta > 0 ? 1 : list.length - 1) : 0
++      root.switcherOpen = true
++      showTimer.restart()
++    } else {
++      var n = root.switcherList.length
++      root.switcherIndex = ((root.switcherIndex + delta) % n + n) % n
++    }
++    idleTimer.restart()
++  }
++
++  function switcherSelect(index) {
++    if (!root.switcherOpen || index < 0 || index >= root.switcherList.length) return
++    root.switcherIndex = index
++    idleTimer.restart()
++  }
++
++  function switcherClose() {
++    root.switcherOpen = false
++    root.switcherVisible = false
++    showTimer.stop()
++    idleTimer.stop()
++  }
++
++  function switcherCommit() {
++    if (!root.switcherOpen) return
++    var key = root.switcherList[root.switcherIndex]
++    root.switcherClose()
++    var item = root.itemFor(key)
++    if (item) root.activate(item)
++  }
++
++  // Alt+`: the next window of the app in front, like macOS.
++  function nextWindowOfApp() {
++    var top = Hyprland.activeToplevel
++    if (!top) return
++    var key = root.keyOfAddress(top.address)
++    var item = root.itemFor(key)
++    if (!item || item.windows.length < 2) return
++    var windows = item.windows.slice().sort(function(a, b) { return a.address < b.address ? -1 : 1 })
++    var at = 0
++    for (var i = 0; i < windows.length; i++) if (windows[i].address === top.address) at = i
++    root.bringForward(windows[(at + 1) % windows.length])
++  }
++
++  // Shown after a short delay so a quick Alt+Tab just switches, with no flash.
++  Timer { id: showTimer; interval: 130; onTriggered: root.switcherVisible = root.switcherOpen }
++  // Safety net: never leave the switcher up if the Alt release was missed.
++  Timer { id: idleTimer; interval: 8000; onTriggered: root.switcherClose() }
++
++  Variants {
++    model: Quickshell.screens
++    delegate: Component {
++      AppSwitcher {
++        required property var modelData
++        screen: modelData
++        showOn: modelData
++        dock: root
++      }
++    }
++  }
++
+   ShellIpc {
+     target: "omarchy.dock"
+ 
+     // The layout commands call this after changing a workspace's mode.
+     function refresh(): void { root.refresh() }
+     function apps(): void { appGrid.toggle() }
++    function switcherNext(): void { root.switcherStep(1) }
++    function switcherPrev(): void { root.switcherStep(-1) }
++    function switcherCommit(): void { root.switcherCommit() }
++    function switcherCancel(): void { root.switcherClose() }
++    function windowNext(): void { root.nextWindowOfApp() }
+   }
+ 
+   // An app dragged out of the app grid: the grid holds the pointer and

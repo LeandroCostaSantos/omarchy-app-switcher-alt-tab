@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/*.sh
+
+  patches-apply-to-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the stock Omarchy dock plugin
+        run: |
+          git clone --depth 1 https://github.com/omacom/omarchy.git /tmp/omarchy
+          cp -r /tmp/omarchy/shell/plugins/dock /tmp/dock
+      - name: Patches apply cleanly
+        run: |
+          for p in patches/*.patch; do
+            patch -p1 --dry-run -d /tmp/dock < "$p"
+            patch -p1 -d /tmp/dock < "$p"
+          done
+      - name: Result contains the expected entry points
+        run: |
+          grep -q switcherCommit /tmp/dock/Dock.qml
+          grep -q "AppSwitcher {" /tmp/dock/Dock.qml
