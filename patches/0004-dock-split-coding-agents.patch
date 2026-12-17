@@ -1,0 +1,29 @@
+--- a/Dock.qml
++++ b/Dock.qml
+@@ -105,9 +105,14 @@
+       // unless it is minimized: the dock is then the only way back to it.
+       if (toplevel.parent && !minimized) continue
+       var entry = root.entryForAppId(toplevel.appId)
++      // All coding agents share the app-id org.omarchy.agent; split them into
++      // one slot per agent (Antigravity by its fixed title, the rest = Claude Code).
++      var agentKey = ""
++      if (toplevel.appId === "org.omarchy.agent")
++        agentKey = String(toplevel.title || "").indexOf("Antigravity") >= 0 ? "org.omarchy.agent.agy" : "org.omarchy.agent.claude"
+       windows.push({
+-        key: entry ? DockModel.standInKey(entry.id, entry.categories, pinned) : toplevel.appId,
+-        hasEntry: !!entry && !entry.noDisplay,
++        key: agentKey ? agentKey : (entry ? DockModel.standInKey(entry.id, entry.categories, pinned) : toplevel.appId),
++        hasEntry: !!agentKey || (!!entry && !entry.noDisplay),
+         workspaceId: workspace ? workspace.id : -1,
+         minimized: minimized,
+         address: toplevels[i].address,
+--- a/DockModel.js
++++ b/DockModel.js
+@@ -122,6 +122,7 @@
+   var id = String(key || "").trim()
+   if (!id) return []
+   var names = [id]
++  if (id.indexOf("org.omarchy.agent.") === 0) return ["omarchy-agent-" + id.slice("org.omarchy.agent.".length), "omarchy-agent"]
+   if (id.indexOf("org.omarchy.") === 0) {
+     var suffix = id.slice("org.omarchy.".length)
+     if (suffix && suffix !== "omarchy") names.push(suffix)

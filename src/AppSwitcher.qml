@@ -147,7 +147,8 @@ PanelWindow {
         var item = switcher.dock ? switcher.dock.itemFor(switcher.keys[switcher.selected]) : null
         if (!item) return ""
         var entry = switcher.dock.entryFor(item)
-        var name = entry && entry.name ? entry.name : item.key
+        var agentNames = { "org.omarchy.agent.agy": "Antigravity CLI", "org.omarchy.agent.claude": "Claude Code" }
+        var name = entry && entry.name ? entry.name : (agentNames[item.key] || item.key)
         return item.windows.length > 1 ? name + "  (" + item.windows.length + ")" : name
       }
     }
