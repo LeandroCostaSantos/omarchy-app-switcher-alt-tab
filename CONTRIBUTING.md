@@ -1,7 +1,7 @@
 # Contributing
 
 Thanks for helping! This project is small on purpose: a macOS-style Alt+Tab switcher for
-[Omarchy](https://omarchy.org), shipped as one QML file plus two patches against the stock dock.
+[Omarchy](https://omarchy.org), shipped as one QML file plus patches against the stock dock.
 By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Ways to contribute
