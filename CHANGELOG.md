@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix the cloned dock's app grid being empty and pinned apps that are not running failing to open:
+  recent Omarchy only gives the app library to plugins that declare the `menu` kind
+  (`patches/0003-dock-third-party-app-library.patch`). The installer also updates existing installs.
+
 ## 1.0.0 - 2026-12-17
 
 - macOS-style app switcher for Omarchy: one icon per app, most recently used first.

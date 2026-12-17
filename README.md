@@ -64,6 +64,8 @@ Removes the key-binding block and the cloned dock, and restores Omarchy's own do
   running apps (it already groups windows by app) and expose IPC calls:
   `omarchy-shell omarchy.dock switcherNext | switcherPrev | switcherCommit | switcherCancel | windowNext`.
 - `patches/0002-dock-running-indicator.patch` draws the running dot.
+- `patches/0003-dock-third-party-app-library.patch` lets the cloned dock use the shell's app library (app grid and
+  launching pinned apps).
 - `hypr/app-switcher.lua` binds Alt+Tab and friends, and commits the choice when Alt is released.
 
 ## Limitations

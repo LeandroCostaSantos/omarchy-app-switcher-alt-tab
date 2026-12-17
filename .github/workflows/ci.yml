@@ -35,3 +35,4 @@ jobs:
         run: |
           grep -q switcherCommit /tmp/dock/Dock.qml
           grep -q "AppSwitcher {" /tmp/dock/Dock.qml
+          grep -q '"menu"' /tmp/dock/manifest.json

@@ -39,6 +39,14 @@ if [[ -z "$installed" ]]; then
   for p in "$repo"/patches/*.patch; do
     patch -p1 -s -d "$installed" < "$p"
   done
+else
+  # An older install: bring it up to date with any patch it does not have yet.
+  for p in "$repo"/patches/*.patch; do
+    if patch -p1 -R --dry-run -s -d "$installed" < "$p" >/dev/null 2>&1; then continue; fi
+    patch -p1 --dry-run -s -d "$installed" < "$p" >/dev/null \
+      || die "$(basename "$p") does not apply to $installed; nothing was changed. Please open an issue."
+    patch -p1 -s -d "$installed" < "$p"
+  done
 fi
 
 install -m 0644 "$repo/src/AppSwitcher.qml" "$installed/AppSwitcher.qml"
