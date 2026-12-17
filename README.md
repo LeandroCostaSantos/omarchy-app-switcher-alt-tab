@@ -11,6 +11,8 @@ Omarchy's stock Alt+Tab just cycles window focus with no overlay. Apps that crea
 (VMware, browsers with detached tabs, IDEs) fill a window-based switcher with duplicates; this one
 groups them into a single icon.
 
+![The app switcher: one icon per app, the selected app named below](docs/app-switcher.png)
+
 ## Features
 
 - **Alt+Tab / Alt+Shift+Tab**: move forward / backward through running apps, release Alt to switch.
