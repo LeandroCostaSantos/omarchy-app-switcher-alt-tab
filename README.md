@@ -1,5 +1,8 @@
 # omarchy-app-switcher-alt-tab
 
+[![CI](https://github.com/LeandroCostaSantos/omarchy-app-switcher-alt-tab/actions/workflows/ci.yml/badge.svg)](https://github.com/LeandroCostaSantos/omarchy-app-switcher-alt-tab/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A macOS-style **Alt+Tab app switcher** for [Omarchy](https://omarchy.org): one icon per *application*
 (not per window), most recently used first, with mouse hover and click. It also adds the macOS
 "running" dot under open apps in the dock.
@@ -68,6 +71,11 @@ Removes the key-binding block and the cloned dock, and restores Omarchy's own do
   weekly that the patches still apply to upstream Omarchy.
 - If Alt is released before the switcher could register, it closes by itself after 8 seconds.
 - Alt+Tab is only handled for the Alt keys; other modifier choices are not configurable yet.
+
+## Contributing and support
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): workflow, dev setup, testing, regenerating patches.
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md), [SUPPORT.md](SUPPORT.md), [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
